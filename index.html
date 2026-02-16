@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz de Pronomes 3D - Mr. YGS</title>
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background: #f0f0f0;
+  margin:0;
+  padding:0;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+}
+.container{
+  background:white;
+  width:90%;
+  max-width:900px;
+  margin:20px auto;
+  padding:30px;
+  border-radius:15px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.2);
+  text-align:center;
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+h1{
+  color:#d63384;
+  font-size:28px;
+  margin-bottom:10px;
+}
+p{
+  font-size:15px;
+  margin-bottom:20px;
+}
+#progressBar{
+  width: 100%;
+  background: #ddd;
+  border-radius: 10px;
+  overflow: hidden;
+  height: 20px;
+  margin-bottom:20px;
+  box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+}
+#progress{
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg,#d63384,#ff6699);
+  text-align:center;
+  color:white;
+  font-weight:bold;
+  line-height:20px;
+  transition: width 0.5s ease;
+}
+#timer{
+  font-size:16px;
+  font-weight:bold;
+  margin-bottom:20px;
+  color:#d63384;
+}
+#questionCard{
+  background:white;
+  border-radius:12px;
+  padding:25px;
+  margin-bottom:20px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.15);
+  transform: rotateY(0deg);
+  transition: transform 0.6s;
+}
+.button{
+  padding:12px 25px;
+  margin:5px;
+  font-size:16px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  box-shadow:0 4px 10px rgba(0,0,0,0.2);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.button:hover{
+  transform: translateY(-3px);
+  box-shadow:0 6px 15px rgba(0,0,0,0.3);
+}
+.correctBtn{background:#4CAF50;color:white;}
+.incorrectBtn{background:#f44336;color:white;}
+.explanationBtn{background:#d63384;color:white;}
+#feedback{
+  margin-top:15px;
+  font-weight:bold;
+  min-height:22px;
+}
+#explanationBtns{
+  margin-top:15px;
+}
+#result{
+  margin-top:25px;
+  font-size:18px;
+  font-weight:bold;
+}
+.hearts{
+  font-size:30px;
+  animation:float 1s infinite alternate;
+}
+@keyframes float{
+  from{transform:translateY(0);}
+  to{transform:translateY(-10px);}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Olá turma! Mr. YGS aqui 😄</h1>
+<p>Vamos praticar <b>todos os pronomes que já estudamos</b>!<br>
+Uma pergunta de cada vez. Você tem 2 minutos para cada pergunta.<br>
+Responda se a frase está <b>Certa</b> ou <b>Errada</b> e depois escolha a explicação correta.</p>
+
+<div id="progressBar"><div id="progress">0%</div></div>
+<div id="timer">Tempo restante: 02:00</div>
+<div id="questionCard"></div>
+<div id="buttons"></div>
+<div id="feedback"></div>
+<div id="explanationBtns"></div>
+<div id="result"></div>
+</div>
+
+<script>
+const questions = [
+{sentence:"She is my sister. I love she.",correct:false,explanation:"Depois de um verbo usamos Object personal pronoun.",options:["Usamos Subject personal pronoun antes do verbo.","Depois de um verbo usamos Object personal pronoun.","Usamos Reflexive pronoun quando a ação volta para o sujeito."],correctOption:1},
+{sentence:"This is Anna. She is very intelligent.",correct:true,explanation:"She é Subject personal pronoun e está corretamente usado antes do verbo.",options:["Usamos Object personal pronoun depois do verbo.","She é Subject personal pronoun antes do verbo.","Reflexive pronoun não se aplica aqui."],correctOption:1},
+{sentence:"These books are our.",correct:false,explanation:"Depois do verbo usamos Possessive pronoun (mine, yours, ours).",options:["Depois do verbo usamos Possessive pronoun (mine, yours, ours).","Our é Possessive adjective e precisa de substantivo.","Usamos Reflexive pronoun aqui."],correctOption:0},
+{sentence:"That is his car.",correct:true,explanation:"His antes de um substantivo é Possessive adjective.",options:["His antes de um substantivo é Possessive adjective.","His é Possessive pronoun aqui.","His é Subject personal pronoun."],correctOption:0},
+{sentence:"I did the homework by me.",correct:false,explanation:"Quando o sujeito e o objeto são a mesma pessoa usamos Reflexive pronoun.",options:["Usamos Object personal pronoun.","Usamos Reflexive pronoun.","Usamos Subject personal pronoun."],correctOption:1},
+{sentence:"She looked at herself in the mirror.",correct:true,explanation:"Usamos Reflexive pronoun quando sujeito e objeto são a mesma pessoa.",options:["Usamos Subject personal pronoun.","Usamos Reflexive pronoun.","Usamos Possessive pronoun."],correctOption:1},
+{sentence:"Them are my friends.",correct:false,explanation:"They é Subject personal pronoun. Them é Object personal pronoun e não pode iniciar frase.",options:["They é Subject personal pronoun.","Them é Subject personal pronoun.","Them é Reflexive pronoun."],correctOption:0},
+{sentence:"We enjoyed ourselves at the party.",correct:true,explanation:"Depois de enjoy, quando a ação recai sobre o sujeito usamos Reflexive pronoun.",options:["Usamos Reflexive pronoun.","Usamos Possessive pronoun.","Usamos Object personal pronoun."],correctOption:0},
+{sentence:"This is her book.",correct:true,explanation:"Her antes de um substantivo é Possessive adjective.",options:["Her antes de um substantivo é Possessive adjective.","Her é Possessive pronoun.","Her é Subject personal pronoun."],correctOption:0},
+{sentence:"This book is her.",correct:false,explanation:"Depois do verbo usamos Possessive pronoun (mine, yours, hers).",options:["Her é Possessive adjective.","Depois do verbo usamos Possessive pronoun.","Her é Subject personal pronoun."],correctOption:1},
+{sentence:"I spoke to he yesterday.",correct:false,explanation:"Depois de preposição usamos Object personal pronoun.",options:["Usamos Subject personal pronoun.","Depois de preposição usamos Object personal pronoun.","Usamos Reflexive pronoun."],correctOption:1},
+{sentence:"They cleaned the house themselves.",correct:true,explanation:"Usamos Reflexive pronoun para enfatizar que eles fizeram sozinhos.",options:["Usamos Reflexive pronoun.","Usamos Possessive pronoun.","Usamos Object personal pronoun."],correctOption:0}
+];
+
+let current=0, score=0, explanationScore=0, timer, timeLeft=120;
+const qCard=document.getElementById("questionCard");
+const buttonsDiv=document.getElementById("buttons");
+const feedbackDiv=document.getElementById("feedback");
+const explanationDiv=document.getElementById("explanationBtns");
+const progress=document.getElementById("progress");
+const timerDiv=document.getElementById("timer");
+const resultDiv=document.getElementById("result");
+
+function showQuestion(){
+  if(current>=questions.length){showResult(); return;}
+  feedbackDiv.innerHTML=""; explanationDiv.innerHTML=""; buttonsDiv.innerHTML="";
+  timeLeft=120; updateTimer(); clearInterval(timer); timer=setInterval(updateTimer,1000);
+  let q=questions[current];
+  qCard.style.transform="rotateY(0deg)";
+  qCard.innerHTML=q.sentence;
+  progress.style.width=`${Math.round((current/questions.length)*100)}%`;
+  progress.innerHTML=`Pergunta ${current+1} de ${questions.length}`;
+
+  let btnC=document.createElement("button");
+  btnC.innerHTML="Certo ✅"; btnC.className="button correctBtn";
+  btnC.onclick=()=>checkAnswer(true);
+
+  let btnI=document.createElement("button");
+  btnI.innerHTML="Errado ❌"; btnI.className="button incorrectBtn";
+  btnI.onclick=()=>checkAnswer(false);
+
+  buttonsDiv.appendChild(btnC); buttonsDiv.appendChild(btnI);
+}
+
+function updateTimer(){
+  let m=Math.floor(timeLeft/60), s=timeLeft%60;
+  timerDiv.innerHTML=`Tempo restante: ${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+  if(timeLeft<=0){clearInterval(timer); feedbackDiv.innerHTML=`⏰ Tempo esgotado! A resposta correta é: ${questions[current].correct ? "Certo" : "Errado"}`; showExplanation();}
+  timeLeft--;
+}
+
+function checkAnswer(ans){
+  clearInterval(timer);
+  let q=questions[current];
+  buttonsDiv.innerHTML="";
+  if(ans===q.correct){
+    feedbackDiv.innerHTML="✔️ Correto! Agora escolha a opção de explicação:";
+    showExplanation();
+    score++;
+  } else{
+    feedbackDiv.innerHTML=`❌ Errado! Agora escolha a opção de explicação correta:`;
+    showExplanation();
+  }
+}
+
+function showExplanation(){
+  explanationDiv.innerHTML="";
+  let q = questions[current];
+
+  q.options.forEach((opt, i) => {
+    let btn = document.createElement("button");
+    btn.innerHTML = opt; 
+    btn.className = "button explanationBtn";
+
+    btn.onclick = () => {
+      // Bloqueia todos os botões para evitar múltiplos cliques
+      Array.from(explanationDiv.children).forEach(b => b.disabled = true);
+
+      if(i === q.correctOption){
+        feedbackDiv.innerHTML = "✔️ Explicação correta!";
+        explanationScore++;
+      } else {
+        feedbackDiv.innerHTML = "❌ Explicação incorreta!";
+        // Destacar a opção correta
+        explanationDiv.children[q.correctOption].style.background = "#4CAF50";
+        explanationDiv.children[q.correctOption].style.color = "white";
+      }
+
+      // Criar botão "Próximo"
+      let nextBtn = document.createElement("button");
+      nextBtn.innerHTML = "Próximo ➡️";
+      nextBtn.className = "button explanationBtn";
+      nextBtn.onclick = () => {
+        nextQuestion();
+      };
+      explanationDiv.appendChild(nextBtn);
+    };
+
+    explanationDiv.appendChild(btn);
+  });
+}
+
+function nextQuestion(){
+  current++; showQuestion();
+}
+
+function showResult(){
+  qCard.innerHTML="Quiz Concluído!";
+  buttonsDiv.innerHTML=""; explanationDiv.innerHTML=""; timerDiv.innerHTML="";
+  progress.style.width="100%"; progress.innerHTML="100%";
+  let total=score+explanationScore;
+  let percent=Math.round((total/(questions.length*2))*100);
+  let msg="";
+  if(percent===100){msg=`Perfeito! Mestre dos pronomes! 💖<div class='hearts'>💖💗💘💞💕</div>`;}
+  else if(percent>=75){msg="Muito bom! 🌸";}
+  else if(percent>=50){msg="Bom esforço! Continue praticando.";}
+  else{msg="Precisa praticar mais. 💪";}
+  resultDiv.innerHTML=`Pontuação: ${total} pontos (${percent}%)<br>${msg}`;
+}
+
+showQuestion();
+</script>
+</body>
+</html>
